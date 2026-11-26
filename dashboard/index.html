@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIPI-Lite Dashboard</title>
+<style>
+  :root {
+    --shell: #f58220;        /* the orange case */
+    --shell-dark: #d9650c;
+    --shell-light: #ff9a3d;
+    --screen: #0e0e10;       /* the black LCD */
+    --ink: #ffffff;
+    --dim: #a9a9b0;
+    --ok: #4be08a;
+    --bad: #ff4d4d;
+    --warn: #ffd23f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--shell);
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(255,255,255,.14) 0 2px, transparent 3px),
+      linear-gradient(160deg, var(--shell-light), var(--shell) 40%, var(--shell-dark));
+    padding: 28px clamp(14px, 4vw, 48px) 48px;
+  }
+  /* corner screw holes like the case */
+  body::before, body::after {
+    content: ""; position: fixed; width: 34px; height: 34px; border-radius: 50%;
+    background: radial-gradient(circle, #5a2a05 0 40%, var(--shell-dark) 42% 100%);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,.4); top: 14px; z-index: 0;
+  }
+  body::before { left: 14px; } body::after { right: 14px; }
+
+  header { display: flex; align-items: center; gap: 16px; margin: 0 auto 22px; max-width: 1100px; }
+  .logo {
+    width: 52px; height: 52px; border-radius: 12px; background: #fff; color: var(--shell);
+    display: grid; place-items: center; font-weight: 800; font-size: 22px; letter-spacing: -1px;
+  }
+  h1 { margin: 0; font-size: 26px; letter-spacing: .5px; }
+  h1 small { display: block; font-size: 12px; font-weight: 600; letter-spacing: 3px; opacity: .85; }
+  .pill-slots { margin-left: auto; display: flex; gap: 8px; }
+  .pill-slots i { width: 8px; height: 34px; border-radius: 4px; background: rgba(0,0,0,.55); display: block; }
+  .pill-slots i:nth-child(2) { height: 26px; margin-top: 4px; }
+
+  main { max-width: 1100px; margin: 0 auto; display: grid; gap: 18px;
+         grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); position: relative; z-index: 1; }
+
+  /* each panel is a little LCD with a white keyline, like the device screen */
+  .lcd {
+    background: var(--screen); border-radius: 14px; padding: 16px 18px;
+    outline: 2px solid #fff; outline-offset: -8px; border: 0;
+    box-shadow: 0 10px 24px rgba(90,30,0,.35);
+  }
+  .lcd h2 { margin: 6px 6px 12px; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--dim); font-weight: 600; }
+  .big { margin: 0 8px 4px; font-size: 26px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .sub { margin: 0 8px 8px; color: var(--dim); font-size: 13px; word-break: break-all; min-height: 18px; }
+  .led { width: 14px; height: 14px; border-radius: 50%; flex: none; background: var(--dim); box-shadow: 0 0 0 3px rgba(255,255,255,.08); }
+  .led.ok { background: var(--ok); box-shadow: 0 0 12px var(--ok); }
+  .led.bad { background: var(--bad); box-shadow: 0 0 12px var(--bad); }
+  .led.warn { background: var(--warn); box-shadow: 0 0 12px var(--warn); }
+
+  .wide { grid-column: 1 / -1; }
+  .models { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 8px 8px; }
+  .chip { border: 1px solid #fff; border-radius: 999px; padding: 2px 10px; font-size: 12px; }
+
+  .toolbar { display: flex; gap: 10px; align-items: center; margin: 0 8px 10px; flex-wrap: wrap; }
+  .toolbar label { font-size: 12px; color: var(--dim); display: flex; gap: 6px; align-items: center; }
+  select, input[type=text] { background: #1c1c20; color: #fff; border: 1px solid #444; border-radius: 8px; padding: 4px 8px; }
+  pre {
+    margin: 0 4px; max-height: 420px; overflow: auto; padding: 10px 12px; border-radius: 8px;
+    background: #050506; font: 12px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-word;
+  }
+  pre .e { color: var(--bad); } pre .w { color: var(--warn); } pre .d { color: var(--dim); }
+  footer { max-width: 1100px; margin: 26px auto 0; font-size: 12px; opacity: .9; position: relative; z-index: 1; }
+  @media (prefers-reduced-motion: no-preference) { .led.ok { animation: pulse 2.4s ease-in-out infinite; } }
+  @keyframes pulse { 50% { box-shadow: 0 0 4px var(--ok); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">AI</div>
+  <h1>AIPI-Lite<small>YOUR SERVER · YOUR ENGLISH</small></h1>
+  <div class="pill-slots"><i></i><i></i></div>
+</header>
+
+<main>
+  <section class="lcd">
+    <h2>Server</h2>
+    <p class="big"><span class="led" id="led-c"></span><span id="v-c">…</span></p>
+    <p class="sub" id="s-c"></p>
+  </section>
+
+  <section class="lcd">
+    <h2>Device endpoint</h2>
+    <p class="big"><span class="led" id="led-o"></span><span id="v-o">…</span></p>
+    <p class="sub" id="s-o"></p>
+  </section>
+
+  <section class="lcd">
+    <h2>Ollama (LLM)</h2>
+    <p class="big"><span class="led" id="led-l"></span><span id="v-l">…</span></p>
+    <div class="models" id="models"></div>
+  </section>
+
+  <section class="lcd">
+    <h2>Last device activity</h2>
+    <p class="big"><span class="led" id="led-a"></span><span id="v-a">…</span></p>
+    <p class="sub" id="s-a"></p>
+  </section>
+
+  <section class="lcd wide">
+    <h2>Server log</h2>
+    <div class="toolbar">
+      <label>Show
+        <select id="filter">
+          <option value="all">everything</option>
+          <option value="conv">conversation &amp; device lines</option>
+          <option value="err">warnings &amp; errors</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="follow" checked> follow</label>
+      <span class="sub" id="updated" style="margin:0 0 0 auto"></span>
+    </div>
+    <pre id="log">Loading…</pre>
+  </section>
+</main>
+<footer>Local only. Refreshes every 3 s. Reads Docker logs and two health endpoints; never your config or keys.</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const setLed = (id, cls) => $(id).className = 'led ' + cls;
+let last = null;
+
+function esc(s){ return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+function since(iso) {
+  const t = Date.parse(iso); if (isNaN(t)) return '';
+  const s = Math.max(0, (Date.now() - t) / 1000);
+  if (s < 90) return Math.round(s) + ' s';
+  if (s < 5400) return Math.round(s / 60) + ' min';
+  return (s / 3600).toFixed(1) + ' h';
+}
+
+// Heuristics: the upstream log is mostly Chinese. Device/conversation lines mention these.
+const CONV = /(device-id|client-id|mac|connect|websocket|headers|识别|说话|语音|文本|chat|asr|tts|llm|intent|function|speech|hello|listen)/i;
+const ERR = /(-(WARNING|ERROR|CRITICAL)-|Traceback|Exception)/;
+
+function render() {
+  if (!last) return;
+  const f = $('filter').value;
+  let lines = last.logs;
+  if (f === 'conv') lines = lines.filter(l => CONV.test(l));
+  if (f === 'err') lines = lines.filter(l => ERR.test(l));
+  $('log').innerHTML = lines.map(l => {
+    const c = /-(ERROR|CRITICAL)-|Traceback|Exception/.test(l) ? 'e' : /-WARNING-/.test(l) ? 'w' : /-DEBUG-/.test(l) ? 'd' : '';
+    return `<span class="${c}">${esc(l)}</span>`;
+  }).join('\n') || 'No lines match.';
+  if ($('follow').checked) $('log').scrollTop = $('log').scrollHeight;
+}
+
+async function tick() {
+  try {
+    const r = await fetch('/api/status'); last = await r.json();
+  } catch (e) {
+    $('updated').textContent = 'dashboard lost contact with its own server';
+    return;
+  }
+  const d = last;
+  const c = d.container;
+  const up = c.state === 'running';
+  setLed('led-c', up ? 'ok' : 'bad');
+  $('v-c').textContent = up ? 'Running' : (c.state === 'missing' ? 'Not created' : c.state);
+  $('s-c').textContent = !d.docker ? 'docker CLI not found' : up ? 'up for ' + since(c.started) : 'run: docker compose up -d (in server/)';
+
+  setLed('led-o', d.ota.ok ? 'ok' : 'bad');
+  $('v-o').textContent = d.ota.ok ? 'Answering' : 'No answer';
+  $('s-o').textContent = d.ota.ok ? (d.ota.websocket || '') + (d.ota.ms != null ? '  ·  ' + d.ota.ms + ' ms' : '') : 'port 8003 on this PC is not responding';
+
+  setLed('led-l', d.ollama.ok ? (d.ollama.models.length ? 'ok' : 'warn') : 'bad');
+  $('v-l').textContent = d.ollama.ok ? (d.ollama.models.length + ' model' + (d.ollama.models.length === 1 ? '' : 's')) : 'Not running';
+  $('models').innerHTML = d.ollama.models.map(m => `<span class="chip">${esc(m)}</span>`).join('');
+
+  // last line that looks like device traffic
+  const dev = [...d.logs].reverse().find(l => /(device-id|client-id|headers|hello)/i.test(l));
+  if (dev) {
+    setLed('led-a', 'ok'); $('v-a').textContent = 'Device seen';
+    $('s-a').textContent = dev.replace(/^\d{6} /, '').slice(0, 120);
+  } else {
+    setLed('led-a', 'warn'); $('v-a').textContent = 'Waiting for device';
+    $('s-a').textContent = 'No device connection in the recent log';
+  }
+  $('updated').textContent = 'updated ' + d.time;
+  render();
+}
+$('filter').addEventListener('change', render);
+tick(); setInterval(tick, 3000);
+</script>
+</body>
+</html>

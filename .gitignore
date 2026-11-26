@@ -6,3 +6,5 @@ backups/*.bin
 *.bin
 *.zip
 .env
+firmware-out/
+device-references/

@@ -10,6 +10,12 @@
 
 ## Wi-Fi and server
 
+The hotspot is named `Xiaozhi-XXXX`, where XXXX is the last two bytes of the
+device's MAC address. The firmware source sets it up as an **open** network (no
+password). The setup page asks for *your home* Wi-Fi name and password, which is
+easy to mistake for a login to the device. A phone may show it as a "sign in to
+network" page; if it looks stuck, refresh it.
+
 1. After flashing, the device should start a Wi-Fi hotspot. If it does not,
    long-press the right button.
 2. Join the hotspot from a phone or laptop. A setup page opens.
@@ -28,6 +34,13 @@
 Watch `docker logs -f xiaozhi-esp32-server`. Shortly after the device boots you
 should see an OTA request with the device's MAC, then a WebSocket connection.
 Click the right button and talk.
+
+## Screens
+
+With the Chinese prebuilt (v2.5.2), setup mode shows `配网模式` ("network setup
+mode") and a Chinese line telling you to open `http://192.168.4.1` in a browser.
+That `192.168.4.1` address is the setup page. The English build shows the same
+screens in English.
 
 ## If it still talks to the cloud
 

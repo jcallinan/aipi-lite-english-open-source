@@ -1,0 +1,7 @@
+# Voice-assistant variant of qwen3:8b.
+# The default 32k context makes the model 10 GB, which spills out of an 8 GB GPU
+# and runs ~10x slower. 4096 tokens is plenty for short voice turns.
+#   ollama pull qwen3:8b
+#   ollama create qwen3-voice -f server/ollama/Modelfile.voice
+FROM qwen3:8b
+PARAMETER num_ctx 4096

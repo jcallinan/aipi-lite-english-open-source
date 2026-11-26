@@ -36,6 +36,7 @@ prompt: |
   Answer in one to three short spoken sentences unless asked for more.
   If a question depends on current information, use the web_search tool.
   Say so plainly when you don't know something.
+  /no_think
 
 system_error_response: "Sorry, I'm having trouble right now. Please try again in a moment."
 
@@ -46,8 +47,8 @@ end_prompt:
 
 selected_module:
   VAD: SileroVAD
-  ASR: OpenaiASR
-  LLM: CloudLLM
+  ASR: GroqASR
+  LLM: OllamaLLM
   TTS: EdgeTTS
   Memory: nomem
   # function_call needs an LLM that supports tool calling.
@@ -62,7 +63,21 @@ Intent:
       - web_search
 
 LLM:
-  # Any OpenAI-compatible chat completions endpoint.
+  # Local Ollama, through its OpenAI-compatible endpoint. The server runs in
+  # Docker, so "localhost" would be the container: host.docker.internal is
+  # the Windows/macOS host. Use type "openai" (not "ollama") so tool calling
+  # works for the function_call intent. The model must support tools;
+  # build the qwen3-voice variant first (see server/ollama/Modelfile.voice).
+  # Ollama ignores the api_key.
+  OllamaLLM:
+    type: openai
+    base_url: http://host.docker.internal:11434/v1
+    model_name: qwen3-voice
+    api_key: ollama
+    temperature: 0.7
+    max_tokens: 500
+  # Alternative: any cloud OpenAI-compatible endpoint. Set
+  # selected_module.LLM to CloudLLM.
   CloudLLM:
     type: openai
     base_url: https://api.openai.com/v1
@@ -72,14 +87,14 @@ LLM:
     max_tokens: 500
 
 ASR:
-  # Speech-to-text. Same key as the LLM if you use OpenAI for both.
+  # Speech-to-text. Default is Groq-hosted Whisper (free key from console.groq.com).
+  # Alternative: OpenAI. Set selected_module.ASR to OpenaiASR.
   OpenaiASR:
     type: openai
     api_key: YOUR_OPENAI_API_KEY
     base_url: https://api.openai.com/v1/audio/transcriptions
     model_name: gpt-4o-mini-transcribe
     output_dir: tmp/
-  # Alternative: Groq-hosted Whisper. Set selected_module.ASR to GroqASR.
   GroqASR:
     type: openai
     api_key: YOUR_GROQ_API_KEY
