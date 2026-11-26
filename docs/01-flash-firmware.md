@@ -15,8 +15,12 @@ anything else.
 ## Back up
 
 ```
-scripts/backup.sh PORT
+scripts/backup.sh PORT          # macOS / Linux / Git Bash
+scripts\backup.ps1 COM5         # Windows PowerShell
 ```
+
+If PowerShell blocks the script, run it as
+`powershell -ExecutionPolicy Bypass -File scripts\backup.ps1 COM5`.
 
 Or by hand (works in PowerShell too):
 
@@ -24,6 +28,17 @@ Or by hand (works in PowerShell too):
 esptool --chip esp32s3 -p PORT -b 921600 read_flash 0x0 0x1000000 aipi-stock.bin
 esptool --chip esp32s3 -p PORT read_flash 0x9000 0x4000 aipi-nvs.bin
 ```
+
+Windows notes (verified 2026-11-26, Windows 11, Python 3.14, esptool 5.7.0):
+
+- If `esptool` is "not recognized", pip's `Scripts` folder is not on PATH. The
+  `.ps1` scripts fall back to `python -m esptool` automatically.
+- The chip showed up as ESP32-S3 (QFN56, rev v0.2, 8 MB PSRAM, 16 MB flash) in
+  USB-Serial/JTAG mode on `COM3`. No button presses were needed; esptool reset
+  it into the bootloader itself.
+- esptool 5.x prints a warning that `read_flash` is deprecated in favour of
+  `read-flash`. The old name still works.
+- A full read took about 77 s at 921600 baud.
 
 The first file is the whole 16 MB chip and must be exactly 16,777,216 bytes.
 The second is the NVS partition (`0x9000`, 16 KB), which upstream's board README
@@ -52,6 +67,7 @@ What is in that build:
 
 ```
 scripts/flash.sh PORT path/to/merged-binary.bin
+scripts\flash.ps1 COM5 path\to\merged-binary.bin     # Windows
 ```
 
 Or by hand:
@@ -64,4 +80,5 @@ esptool --chip esp32s3 -p PORT -b 921600 write_flash 0x0 merged-binary.bin
 
 ```
 scripts/restore.sh PORT backups/aipi-stock-YYYYMMDD-HHMMSS.bin
+scripts\restore.ps1 COM5 backups\aipi-stock-YYYYMMDD-HHMMSS.bin     # Windows
 ```

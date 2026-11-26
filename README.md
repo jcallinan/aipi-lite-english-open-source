@@ -13,10 +13,12 @@ steps and the overrides that differ from upstream defaults.
 
 | Part | State |
 |---|---|
-| Backup / flash / restore scripts | Written, not yet run against a device |
-| Official prebuilt firmware (v2.5.2) | Checksum verified, contents inspected, not yet flashed |
+| Backup script (`backup.sh` / `backup.ps1`) | `backup.ps1` run on Windows 11 against a real device: 16 MB flash + NVS dumped OK (2026-11-26) |
+| Docker install script (`install-docker.ps1`) | `-CheckOnly` run on Windows 11; install path not yet run |
+| Flash / restore scripts | Written, `restore` not yet exercised |
+| Official prebuilt firmware (v2.5.2) | Checksum verified, flashed, boots. Chinese-only prompts and wake word, as expected |
 | English server config | Checked against upstream `config.yaml` keys, not yet run |
-| English firmware build | Command documented from upstream, not yet built |
+| English firmware build | Builds cleanly (WSL2 Ubuntu 24.04, ESP-IDF 6.1.1, `--language en-US`, "Hi ESP"); not yet flashed ([guide](docs/04-english-firmware.md)) |
 
 Update this table as each step is proven on real hardware.
 
@@ -27,7 +29,7 @@ Update this table as each step is proven on real hardware.
 3. [Point the device at the server](docs/03-device-setup.md)
 4. Optional: [build English firmware from source](docs/04-english-firmware.md)
 
-Reference: [hardware notes](docs/hardware.md)
+Reference: [hardware notes](docs/hardware.md), [prior art and gotchas](docs/05-prior-art-and-gotchas.md)
 
 ## What "English" takes
 
@@ -51,3 +53,6 @@ Reference: [hardware notes](docs/hardware.md)
 
 All the real work is upstream: 78/xiaozhi-esp32 and xinnan-tech/xiaozhi-esp32-server.
 Hardware notes draw on Robert Lipe's AIPI-Lite teardown posts.
+[Heretikio/aipi-lite-selfhost](https://github.com/Heretikio/aipi-lite-selfhost)
+did similar work earlier with a fully local server stack; see
+[prior art](docs/05-prior-art-and-gotchas.md).

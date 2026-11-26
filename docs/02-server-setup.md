@@ -3,6 +3,19 @@
 Any always-on machine with Docker on the same LAN as the device. With cloud
 speech-to-text and a cloud LLM there are no local models to download.
 
+## Docker on Windows
+
+```
+scripts\install-docker.ps1 -CheckOnly   # report status, change nothing
+scripts\install-docker.ps1              # install Docker Desktop (WSL2 backend) and verify
+```
+
+The script checks the Windows build and WSL2, installs Docker Desktop through
+`winget` (you approve a UAC prompt), then checks `docker` and `docker compose`.
+You may need to restart or sign out and in, then open Docker Desktop once and
+accept its terms before the engine runs. Re-run the script to confirm.
+macOS and Linux users: install Docker the usual way for your system.
+
 ## Keys you need
 
 | For | Config key | Notes |
