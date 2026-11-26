@@ -1,0 +1,97 @@
+# English overrides for xiaozhi-esp32-server.
+# Copy to server/data/.config.yaml and fill in the YOUR_* values.
+# Anything not set here falls back to the upstream config.yaml inside the image.
+
+server:
+  # Address the OTA endpoint hands to the device. Must be reachable from the
+  # device, so use the Docker host's LAN IP, not localhost.
+  websocket: ws://YOUR_HOST_IP:8000/xiaozhi/v1/
+  vision_explain: http://YOUR_HOST_IP:8003/mcp/vision/explain
+  # Hours from UTC. Upstream default is +8.
+  timezone_offset: -5
+
+exit_commands:
+  - "exit"
+  - "goodbye"
+  - "stop listening"
+
+# Phrases the server treats as the wake word rather than as a question.
+# "Hi ESP" is the wake word in English firmware builds. How speech-to-text
+# transcribes it varies, so check the logs and adjust.
+wakeup_words:
+  - "hi esp"
+  - "hi, esp"
+  - "hey esp"
+
+plugins:
+  web_search:
+    # metaso / tavily / serply / outcrawl / specstream
+    provider: "tavily"
+    description: "Web search. Use this for current events, prices, schedules, or anything that may have changed recently."
+    max_results: 5
+    api_key: "YOUR_TAVILY_API_KEY"
+
+prompt: |
+  You are a helpful voice assistant running on a small desk device.
+  Answer in one to three short spoken sentences unless asked for more.
+  If a question depends on current information, use the web_search tool.
+  Say so plainly when you don't know something.
+
+system_error_response: "Sorry, I'm having trouble right now. Please try again in a moment."
+
+end_prompt:
+  enable: true
+  prompt: |
+    Say a brief, friendly goodbye in one sentence.
+
+selected_module:
+  VAD: SileroVAD
+  ASR: OpenaiASR
+  LLM: CloudLLM
+  TTS: EdgeTTS
+  Memory: nomem
+  # function_call needs an LLM that supports tool calling.
+  Intent: function_call
+
+Intent:
+  function_call:
+    type: function_call
+    # Upstream also enables get_weather, get_news_from_newsnow and play_music.
+    # The weather and news plugins use China-oriented sources, so they are left out.
+    functions:
+      - web_search
+
+LLM:
+  # Any OpenAI-compatible chat completions endpoint.
+  CloudLLM:
+    type: openai
+    base_url: https://api.openai.com/v1
+    model_name: YOUR_MODEL_NAME
+    api_key: YOUR_LLM_API_KEY
+    temperature: 0.7
+    max_tokens: 500
+
+ASR:
+  # Speech-to-text. Same key as the LLM if you use OpenAI for both.
+  OpenaiASR:
+    type: openai
+    api_key: YOUR_OPENAI_API_KEY
+    base_url: https://api.openai.com/v1/audio/transcriptions
+    model_name: gpt-4o-mini-transcribe
+    output_dir: tmp/
+  # Alternative: Groq-hosted Whisper. Set selected_module.ASR to GroqASR.
+  GroqASR:
+    type: openai
+    api_key: YOUR_GROQ_API_KEY
+    base_url: https://api.groq.com/openai/v1/audio/transcriptions
+    model_name: whisper-large-v3-turbo
+    output_dir: tmp/
+
+TTS:
+  # Free, no key. `language` is what tells the LLM to reply in English:
+  # the prompt template reads it from the selected TTS and defaults to Chinese.
+  EdgeTTS:
+    type: edge
+    voice: en-US-AriaNeural
+    output_dir: tmp/
+    language: "English"

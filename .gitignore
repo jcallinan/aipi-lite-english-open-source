@@ -1,0 +1,8 @@
+# Secrets and device-specific data: never commit these
+server/data/.config.yaml
+server/data/.mcp_server_settings.json
+server/tmp/
+backups/*.bin
+*.bin
+*.zip
+.env

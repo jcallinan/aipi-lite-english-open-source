@@ -1,0 +1,18 @@
+# Simplified (single-agent, file-configured) xiaozhi-esp32-server.
+# Based on upstream main/xiaozhi-server/docker-compose.yml, with two changes:
+#   - pulls from ghcr.io instead of the China mirror
+#   - drops the SenseVoice model mount, which is only needed for local FunASR
+services:
+  xiaozhi-esp32-server:
+    image: ghcr.io/xinnan-tech/xiaozhi-esp32-server:server_latest
+    container_name: xiaozhi-esp32-server
+    restart: always
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      - TZ=America/New_York
+    ports:
+      - "8000:8000"   # WebSocket: device voice sessions
+      - "8003:8003"   # HTTP: OTA endpoint the device calls on boot
+    volumes:
+      - ./data:/opt/xiaozhi-esp32-server/data
